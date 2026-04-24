@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechControl Pro v17.0 - First Access Fix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f1f5f9; }
+        .glass { background: #0f172a; border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem; }
+        .input-auth { background: #1e293b; border: 1px solid #334155; padding: 0.7rem; border-radius: 0.6rem; color: white; width: 100%; outline: none; }
+        .input-auth:focus { border-color: #3b82f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="p-2 md:p-6">
+
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950 p-4">
+        <div class="glass p-8 w-full max-w-md shadow-2xl border border-blue-500/20">
+            
+            <div class="text-center mb-6">
+                <h2 id="auth-title" class="text-2xl font-black uppercase italic text-white">TechControl Pro</h2>
+                <p id="auth-subtitle" class="text-[10px] text-blue-400 font-bold uppercase tracking-widest">Acesso ao Sistema</p>
+            </div>
+
+            <form id="form-setup" class="hidden space-y-4">
+                <div class="bg-blue-600/10 p-4 rounded-xl border border-blue-500/20 mb-4">
+                    <p class="text-[10px] font-bold text-blue-400 uppercase mb-2 text-center">Configuração de Proprietário</p>
+                    <div class="space-y-3">
+                        <input type="text" id="set-empresa" placeholder="Nome da Assistência" class="input-auth" required>
+                        <input type="text" id="set-cnpj" placeholder="CNPJ / CPF" class="input-auth" required>
+                        <input type="text" id="set-tel" placeholder="WhatsApp / Telefone" class="input-auth" required>
+                        <hr class="border-slate-800">
+                        <input type="text" id="set-user" placeholder="Crie seu Usuário (Login)" class="input-auth" required>
+                        <input type="password" id="set-pass" placeholder="Crie sua Senha" class="input-auth" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 p-4 rounded-xl font-black uppercase text-sm hover:bg-blue-500 transition">Finalizar Cadastro e Entrar</button>
+            </form>
+
+            <form id="form-login" class="hidden space-y-4">
+                <div class="space-y-3">
+                    <input type="text" id="login-user" placeholder="Usuário" class="input-auth" required>
+                    <input type="password" id="login-pass" placeholder="Senha" class="input-auth" required>
+                </div>
+                <button type="submit" class="w-full bg-slate-800 p-4 rounded-xl font-black uppercase text-sm hover:bg-slate-700 transition">Entrar</button>
+            </form>
+
+            <div id="setup-import" class="mt-4 pt-4 border-t border-slate-800 text-center">
+                <button onclick="document.getElementById('import-file').click()" class="text-slate-500 text-[10px] font-bold uppercase hover:text-blue-400">Importar Backup .JSON</button>
+                <input type="file" id="import-file" class="hidden" onchange="importarBackup(event)">
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden max-w-7xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-blue-600 rounded-xl"><i class="fas fa-microchip text-xl"></i></div>
+                <div>
+                    <h1 id="header-nome" class="text-xl font-black uppercase italic tracking-tighter">SISTEMA</h1>
+                    <p id="user-display" class="text-[10px] text-emerald-400 font-bold uppercase"></p>
+                </div>
+            </div>
+            <nav class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-white/5 shadow-2xl">
+                <button onclick="tab('aba-pdv')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-[10px] font-bold uppercase">PDV</button>
+                <button onclick="tab('aba-os')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-[10px] font-bold uppercase">O.S.</button>
+                <button onclick="tab('aba-estoque')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-[10px] font-bold uppercase">Estoque</button>
+                <button onclick="tab('aba-gerente')" id="btn-nav-gerente" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-[10px] font-bold uppercase text-blue-400">Equipe / Empresa</button>
+                <button onclick="location.reload()" class="px-4 py-2 rounded-lg bg-rose-900/20 text-rose-500 text-[10px] font-bold uppercase">Sair</button>
+            </nav>
+        </header>
+
+        <section id="aba-gerente" class="tab-content active">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass p-6 border-l-4 border-blue-500">
+                    <h3 class="font-black mb-4 uppercase italic">Cadastrar Funcionário</h3>
+                    <form id="form-add-staff" class="space-y-3">
+                        <input type="text" id="staff-user" placeholder="Login do Funcionário" class="input-auth" required>
+                        <input type="password" id="staff-pass" placeholder="Senha" class="input-auth" required>
+                        <select id="staff-role" class="input-auth">
+                            <option value="tecnico">Técnico / Vendedor</option>
+                            <option value="gerente">Sub-Gerente</option>
+                        </select>
+                        <button type="submit" class="w-full bg-blue-600 p-3 rounded-lg font-bold uppercase text-xs">Criar Acesso</button>
+                    </form>
+                    <div id="lista-equipe" class="mt-6 space-y-2"></div>
+                </div>
+                
+                <div class="glass p-6 border-l-4 border-emerald-500">
+                    <h3 class="font-black mb-4 uppercase italic">Dados da Empresa</h3>
+                    <div id="display-empresa" class="text-sm space-y-2 opacity-70 mb-4"></div>
+                    <button onclick="exportarBackup()" class="w-full bg-slate-800 p-3 rounded-lg font-bold uppercase text-[10px]">Baixar Backup de Segurança</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="aba-pdv" class="tab-content"> <div class="glass p-10 text-center uppercase font-black opacity-20">Frente de Caixa</div> </section>
+        <section id="aba-os" class="tab-content"> <div class="glass p-10 text-center uppercase font-black opacity-20">Ordens de Serviço</div> </section>
+        <section id="aba-estoque" class="tab-content"> <div class="glass p-10 text-center uppercase font-black opacity-20">Controle de Estoque</div> </section>
+    </div>
+
+    <script>
+        // BANCO DE DADOS
+        let db = JSON.parse(localStorage.getItem('tech_v17_db')) || {
+            usuarios: [], empresa: {}, servicos: [], produtos: [], vendas: []
+        };
+
+        // CONTROLE DE TELA INICIAL
+        function checkFirstAccess() {
+            const setupForm = document.getElementById('form-setup');
+            const loginForm = document.getElementById('form-login');
+
+            if (db.usuarios.length === 0) {
+                setupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                document.getElementById('auth-subtitle').innerText = "Primeira Configuração";
+            } else {
+                setupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                document.getElementById('auth-subtitle').innerText = "Login do Colaborador";
+            }
+        }
+
+        // SALVAR NO LOCALSTORAGE
+        function salvar() {
+            localStorage.setItem('tech_v17_db', JSON.stringify(db));
+        }
+
+        // AÇÃO: PRIMEIRO CADASTRO (DONO)
+        document.getElementById('form-setup').onsubmit = (e) => {
+            e.preventDefault();
+            
+            // Criar Empresa
+            db.empresa = {
+                nome: document.getElementById('set-empresa').value,
+                cnpj: document.getElementById('set-cnpj').value,
+                tel: document.getElementById('set-tel').value,
+                logo: ''
+            };
+
+            // Criar Primeiro Usuário (Dono)
+            const masterUser = {
+                user: document.getElementById('set-user').value,
+                pass: document.getElementById('set-pass').value,
+                role: 'gerente'
+            };
+            db.usuarios.push(masterUser);
+
+            salvar();
+            alert("Empresa e Administrador cadastrados com sucesso!");
+            logar(masterUser);
+        };
+
+        // AÇÃO: LOGIN COMUM
+        document.getElementById('form-login').onsubmit = (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value;
+            const p = document.getElementById('login-pass').value;
+
+            const userFound = db.usuarios.find(x => x.user === u && x.pass === p);
+            if (userFound) {
+                logar(userFound);
+            } else {
+                alert("Usuário ou Senha incorretos!");
+            }
+        };
+
+        // FUNÇÃO DE LOGIN
+        function logar(user) {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('header-nome').innerText = db.empresa.nome;
+            document.getElementById('user-display').innerText = `${user.role}: ${user.user}`;
+            
+            // Restrição de Acesso
+            if(user.role !== 'gerente') {
+                document.getElementById('btn-nav-gerente').classList.add('hidden');
+                tab('aba-pdv');
+            }
+            renderEquipe();
+            atualizarInfoEmpresa();
+        }
+
+        // GESTÃO DE EQUIPE (GERENTE ADICIONA OUTROS)
+        document.getElementById('form-add-staff').onsubmit = (e) => {
+            e.preventDefault();
+            const newUser = {
+                user: document.getElementById('staff-user').value,
+                pass: document.getElementById('staff-pass').value,
+                role: document.getElementById('staff-role').value
+            };
+            db.usuarios.push(newUser);
+            salvar();
+            renderEquipe();
+            e.target.reset();
+            alert("Novo acesso criado!");
+        };
+
+        function renderEquipe() {
+            const container = document.getElementById('lista-equipe');
+            container.innerHTML = '<p class="text-[10px] font-bold text-slate-500 uppercase mt-4 mb-2">Usuários Ativos</p>';
+            db.usuarios.forEach((u, i) => {
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-slate-900/50 p-2 rounded border border-white/5 text-xs">
+                        <span>${u.user} (${u.role})</span>
+                        ${i !== 0 ? `<button onclick="removerUser(${i})" class="text-rose-500"><i class="fas fa-trash"></i></button>` : '<span class="text-[9px] text-blue-500">MASTER</span>'}
+                    </div>
+                `;
+            });
+        }
+
+        function removerUser(i) {
+            if(confirm("Remover este acesso?")) {
+                db.usuarios.splice(i, 1);
+                salvar();
+                renderEquipe();
+            }
+        }
+
+        function atualizarInfoEmpresa() {
+            document.getElementById('display-empresa').innerHTML = `
+                <p><strong>Loja:</strong> ${db.empresa.nome}</p>
+                <p><strong>CNPJ:</strong> ${db.empresa.cnpj}</p>
+                <p><strong>WhatsApp:</strong> ${db.empresa.tel}</p>
+            `;
+        }
+
+        // UTILITÁRIOS
+        function tab(id) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function exportarBackup() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            const dl = document.createElement('a'); dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", `backup_techcontrol.json`); dl.click();
+        }
+
+        function importarBackup(event) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                db = JSON.parse(e.target.result);
+                salvar();
+                location.reload();
+            };
+            reader.readAsText(event.target.files[0]);
+        }
+
+        // INICIALIZAÇÃO
+        checkFirstAccess();
+    </script>
+</body>
+</html>
